@@ -94,7 +94,7 @@ switches:
 schema:
   schema_id: xhup_baishuang
   name: 霜鹤拼音
-  version: "1.0.1"
+  version: "1.0.2"
   author:
     - 方案设计：何海峰
     - 方案调整：水猫
@@ -181,6 +181,9 @@ key_binder:
     - {accept: "Shift+space", toggle: full_shape, when: always}
     - {accept: "Control+period", toggle: ascii_punct, when: always}
     - {accept: "Control+j", toggle: simplification, when: always}
+    # 翻页 - =：本方案自定义 bindings 会整体覆盖 default.yaml 的预设，需在此显式声明
+    - {when: has_menu, accept: minus, send: Page_Up}
+    - {when: has_menu, accept: equal, send: Page_Down}
 recognizer:
   import_preset: default
   patterns:
