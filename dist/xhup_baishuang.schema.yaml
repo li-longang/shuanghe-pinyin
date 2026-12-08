@@ -1,0 +1,221 @@
+# Rime schema settings
+# encoding: utf-8
+
+punctuator:
+  full_shape:
+    ' ' : { commit: '　' }
+    ',' : { commit: ， }
+    '.' : { commit: 。 }
+    '<' : [ 《, 〈, «, ‹ ]
+    '>' : [ 》, 〉, », › ]
+    '/' : [ ／, ÷ ]
+    '?' : { commit: ？ }
+    ';' : { commit: ； }
+    ':' : { commit: ： }
+    '''' : { pair: [ '‘', '’' ] }
+    '"' : { pair: [ '“', '”' ] }
+    '\' : [ 、, ＼ ]
+    '|' : [ ·, ｜, '§', '¦' ]
+    '`' : ｀
+    '~' : ～
+    '!' : { commit: ！ }
+    '@' : [ ＠, ☯ ]
+    '#' : [ ＃, ⌘ ]
+    '%' : [ ％, '°', '℃' ]
+    '$' : [ ￥, '$', '€', '£', '¥', '¢', '¤' ]
+    '^' : { commit: …… }
+    '&' : ＆
+    '*' : [ ＊, ·, ・, ×, ※, ❂ ]
+    '(' : （
+    ')' : ）
+    '-' : －
+    '_' : ——
+    '+' : ＋
+    '=' : ＝
+    '[' : [ 「, 【, 〔, ［ ]
+    ']' : [ 」, 】, 〕, ］ ]
+    '{' : [ 『, 〖, ｛ ]
+    '}' : [ 』, 〗, ｝ ]
+  half_shape:
+    ',' : '，'
+    '.' : '。'
+    '<' : '《'
+    '>' : '》'
+    '/' : [ /, ÷ ]
+    '?' : '？'
+    ';' : '；'
+    ':' : '：'
+    '''' : { pair: [ '‘', '’' ] }
+    '"' : { pair: [ '“', '”' ] }
+    '\' : '、'
+    '|' : '|'
+    '`' : '`'
+    '~' : '~'
+    '!' : '！'
+    '@' : '@'
+    '#' : '#'
+    '%' : '%'
+    '$' : '¥'
+    '^' : '……'
+    '&' : '&'
+    '*' : '*'
+    '(' : '（'
+    ')' : '）'
+    '-' : '-'
+    '_' : ——
+    '+' : '+'
+    '=' : '='
+    '[' : '【'
+    ']' : '】'
+    '{' : '「'
+    '}' : '」'
+
+
+# 处理符合特定规则的输入码，如网址、反查
+# 此处配置较为通用的选项，各方案中另增加了和方案功能绑定的 patterns。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中, A ]
+  - name: full_shape
+    states: [ 半, 全 ]
+  - name: simplification
+    # 去掉 reset: 0，配合 default.yaml 的 save_options 记忆繁简状态
+    states: [ 简, 繁 ]
+  - name: ascii_punct
+    # 去掉 reset: 0：与 default.yaml 的 save_options 记忆互斥，
+    # 残留 reset 会让标点开关状态异常，导致中文标点全部变成英文半角。
+    states: [ 。，, ．， ]
+  - name: short_hints
+    # 去掉 reset: 1，配合 default.yaml 的 save_options 记忆开关状态（reset 与记忆互斥）
+    states: [ 🙈, 🐵 ]
+
+schema:
+  schema_id: xhup_baishuang
+  name: 霜鹤拼音
+  version: "1.0.1"
+  author:
+    - 方案设计：何海峰
+    - 方案调整：水猫
+  description: |
+    小鹤音形（对齐官方清风便携版 v1.26.9c 规范）
+  dependencies:
+    - xhup_reverse
+engine:
+  processors:
+    - lua_processor@*xhup/shortcut_processor
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - table_translator
+    - lua_translator@*xhup/date_translator
+    - lua_translator@*xhup/time_translator
+    - lua_translator@*xhup/shortcut_translator
+    - reverse_lookup_translator@xhup_reverse
+    - history_translator@history
+  filters:
+    - simplifier
+    - simplifier@simplification
+    - simplifier@short_hints
+    - uniquifier
+speller:
+  alphabet: "abcdefghijklmnopqrstuvwxyz'"
+  initials: 'abcdefghijklmnopqrstuvwxyz'
+  finals: "'"
+  max_code_length: 4
+  auto_select: false
+  auto_clear: manual
+translator:
+  dictionary: xhup_baishuang
+  enable_charset_filter: false
+  enable_sentence: false
+  enable_completion: true
+  enable_user_dict: true          # 记住手动选过的词，让常用候选逐渐前移
+  disable_user_dict_for_patterns:
+    - "^z.*$"
+history:
+  input: ;f
+  size: 1
+  initial_quality: 1
+simplification:
+  opencc_config: s2tw.json
+  option_name: simplification
+  tips: all
+short_hints:
+  opencc_config: short_hints.json
+  option_name: short_hints
+  show_in_comment: true
+  comment_format:
+    - xform/^/〔/
+    - xform/$/〕/
+  tips: all
+xhup_reverse:
+  dictionary: xhup_reverse
+  comment_format:
+    - xform/ / /
+key_binder:
+  import_preset: default
+  bindings:
+    - {accept: bracketleft, send: bracketleft, when: paging}
+    - {accept: bracketright, send: bracketright, when: has_menu}
+    - {accept: comma, send: comma, when: paging}
+    - {accept: period, send: period, when: has_menu}
+    - {accept: Release+period, send: period, when: composing}
+    - {accept: Release+comma, send: comma, when: composing}
+    - {accept: "Tab", send: Escape, when: composing}
+    - {accept: "Shift_R", send: Escape, when: composing}
+    - {accept: "Shift+space", toggle: full_shape, when: always}
+    - {accept: "Control+period", toggle: ascii_punct, when: always}
+    - {accept: "Control+j", toggle: simplification, when: always}
+recognizer:
+  import_preset: default
+  patterns:
+    uppercase: "[A-Z][-_+.'0-9A-Za-z]*$"
+    reverse_lookup: "[a-z`]*`+[a-z`]*"
+    punct: ""
+    expression: "^=.*$"
+menu:
+  page_size: 6          # 从 5 调到 6：一屏多看一个候选，减少翻页
+  candidate_list_layout: linear
+# 不在此处指定 color_scheme：schema 级的 style/color_scheme 会覆盖全局
+# weasel.yaml 的皮肤选择，导致小狼毫托盘皮肤菜单里选的自带皮肤不生效。
+# 皮肤统一交给全局 weasel.yaml（皮肤菜单）管理。
+preset_color_schemes:
+  crane:
+    name: "雪下鹤"
+    author: "水猫"
+    back_color: 0xE3E3E3
+    border_color_width: 2
+    border_color: 0x545554
+    border_height: 4
+    border_width: 4
+    candidate_format: "\u2005%@\u2005"
+    corner_radius: 4
+    hilited_text_color: 0x000000
+    hilited_back_color: 0xffffff
+    hilited_candidate_label_color: 0xeeeeee
+    hilited_candidate_text_color: 0xffffff
+    hilited_candidate_back_color: 0x545554
+    hilited_comment_text_color: 0xcccccc
+    label_color: 0x555555
+    candidate_text_color: 0x000000
+    candidate_back_color: 0xffffff
+    comment_text_color: 0x555555
+    font_point: 18
+    comment_font_point: 16
+    label_font_point: 12
+    text_color: 0x333333
